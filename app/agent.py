@@ -17,6 +17,7 @@ from app.io_utils import (
     write_memory,
 )
 from app.tools import collect_google_news, collect_marketplace_signals, collect_youtube_search, dedupe_items
+from app.tools import collect_google_top_prices
 
 
 def _build_tasks(youtube_rows: List[Dict[str, str]]) -> List[Dict[str, str]]:
@@ -39,7 +40,7 @@ def _build_tasks(youtube_rows: List[Dict[str, str]]) -> List[Dict[str, str]]:
 def _build_news_rows(items: List[Dict]) -> List[Dict[str, str]]:
     rows: List[Dict[str, str]] = []
     for item in items:
-        if item.get("source") != "google_news":
+        if item.get("source") not in {"google_news", "google_price"}:
             continue
         date_value = (item.get("published_at") or item.get("collected_at", "")).split("T")[0]
         rows.append(
@@ -143,8 +144,6 @@ def _marketplace_volume_warnings(products: List[Dict[str, Any]]) -> List[str]:
     warnings: List[str] = []
     target_by_marketplace = {
         "Myntra": 20,
-        "Ajio": 20,
-        "Tata Cliq Luxury": 10,
     }
 
     for brand in config.COMPETITORS:
@@ -190,8 +189,7 @@ def run_agent() -> Dict:
     seeds_processed = 0
     cross_market_matches = 0
     myntra_products_count = 0
-    ajio_products_count = 0
-    tatacliq_products_count = 0
+    google_price_items: List[Dict] = []
 
     for task in tasks:
         brand = task["brand"]
@@ -199,21 +197,23 @@ def run_agent() -> Dict:
         youtube_items.extend(collect_youtube_search(brand, query))
         google_news_items.extend(collect_google_news(brand, query))
         m_items, m_rows, m_comparisons, stats = collect_marketplace_signals(brand)
+        google_items = collect_google_top_prices(brand)
+        google_price_items.extend(google_items)
         marketplace_items.extend(m_items)
         marketplace_products.extend(m_rows)
         comparison_records.extend(m_comparisons)
         seeds_processed += stats.get("seeds_processed", 0)
         cross_market_matches += stats.get("cross_market_matches", 0)
         myntra_products_count += stats.get("myntra_products", 0)
-        ajio_products_count += stats.get("ajio_products", 0)
-        tatacliq_products_count += stats.get("tatacliq_products", 0)
 
     print(f"Google News: {len(google_news_items)} items")
     print(f"YouTube: {len(youtube_items)} items")
+    print(f"Google Price: {len(google_price_items)} items")
     print(f"Marketplace: {len(marketplace_items)} items")
 
     collected.extend(youtube_items)
     collected.extend(google_news_items)
+    collected.extend(google_price_items)
     collected.extend(marketplace_items)
 
     deduped = dedupe_items(collected)
@@ -244,8 +244,6 @@ def run_agent() -> Dict:
     )
 
     print(f"Myntra products: {myntra_products_count}")
-    print(f"Ajio products: {ajio_products_count}")
-    print(f"Tata Cliq products: {tatacliq_products_count}")
     print(f"Total marketplace rows: {marketplace_rows_count}")
     print(f"Comparison rows: {price_rows_count}")
     print(f"Seeds processed: {seeds_processed}")
@@ -256,10 +254,6 @@ def run_agent() -> Dict:
 
     if myntra_products_count < 10:
         print("[WARNING] Myntra products below threshold (<10)")
-    if ajio_products_count < 10:
-        print("[WARNING] Ajio products below threshold (<10)")
-    if tatacliq_products_count < 10:
-        print("[WARNING] Tata Cliq Luxury products below threshold (<10)")
 
     if marketplace_rows_count < 300:
         print(f"[marketplace-volume-warning] marketplace_rows={marketplace_rows_count} target=300")
@@ -316,8 +310,6 @@ def run_agent() -> Dict:
         "seeds_processed": seeds_processed,
         "cross_market_matches": cross_market_matches,
         "myntra_products": myntra_products_count,
-        "ajio_products": ajio_products_count,
-        "tatacliq_products": tatacliq_products_count,
         "outputs": {
             "report": str(config.REPORT_FILE),
             "ideas": str(config.IDEAS_FILE),
@@ -362,7 +354,7 @@ def run_collectors_test() -> Dict:
     except Exception:
         sheet_names = []
 
-    expected_sheets = ["NEWS", "YOUTUBE", "MARKETPLACE_PRODUCTS", "PRICE_COMPARISON"]
+    expected_sheets = ["NEWS", "YOUTUBE", "MARKETPLACE_PRODUCTS"]
     sheet_check_pass = all(name in sheet_names for name in expected_sheets)
 
     return {

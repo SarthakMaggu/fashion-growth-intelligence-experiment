@@ -25,18 +25,12 @@ NEWS_RSS_TEMPLATE = (
 YOUTUBE_SEARCH_TEMPLATE = "https://www.youtube.com/results?search_query={query}"
 MARKETPLACE_SEARCH_URLS = {
     "Myntra": "https://www.myntra.com/{brand}",
-    "Ajio": "https://www.ajio.com/brand/{brand}",
-    "Tata Cliq Luxury": "https://luxury.tatacliq.com/search/?text={query}",
 }
-AJIO_SEARCH_TEMPLATE = "https://www.ajio.com/search/?text={query}"
-TATACLIQ_SEARCH_TEMPLATE = "https://luxury.tatacliq.com/search/?text={query}"
 USE_API_MODE = False
 PLAYWRIGHT_TIMEOUT_SECONDS = 20
 PLAYWRIGHT_SCROLL_ROUNDS = 3
 MARKETPLACE_LIMITS = {
-    "Myntra": 120,
-    "Ajio": 80,
-    "Tata Cliq Luxury": 60,
+    "Myntra": 300,
 }
 
-MAX_ITEMS_PER_SOURCE_BRAND = 8
+MAX_ITEMS_PER_SOURCE_BRAND = 15

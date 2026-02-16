@@ -19,15 +19,6 @@ from app import config
 
 
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X) Python-MVP-Agent/1.0"
-AJIO_HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html",
-    "Accept-Language": "en-IN,en;q=0.9",
-}
 
 SCRIPT_RE = re.compile(r"<script[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL)
 URL_RE = re.compile(r"https?://[^\"'\s<>]*(?:api|search|products|catalog)[^\"'\s<>]*", re.IGNORECASE)
@@ -45,13 +36,9 @@ BRAND_KEYS = ["brand", "brandName", "manufacturer"]
 
 MARKETPLACE_BASE = {
     "Myntra": "https://www.myntra.com",
-    "Ajio": "https://www.ajio.com",
-    "Tata Cliq Luxury": "https://luxury.tatacliq.com",
 }
 MARKETPLACE_DOMAIN = {
     "Myntra": "myntra.com",
-    "Ajio": "ajio.com",
-    "Tata Cliq Luxury": "tatacliq.com",
 }
 
 STOPWORDS = {"men", "women", "new", "original", "casual", "regular", "fit", "slim", "cotton"}
@@ -225,6 +212,71 @@ def collect_youtube_search(brand: str, query: str) -> List[Dict]:
     return items
 
 
+def collect_google_top_prices(brand: str) -> List[Dict]:
+    query = quote_plus(f"{brand} fashion india")
+    url = f"https://www.google.com/search?q={query}"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36"
+        ),
+        "Accept-Language": "en-IN,en;q=0.9",
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=15)
+        if resp.status_code >= 400:
+            return []
+        html = resp.text
+    except Exception:
+        return []
+
+    soup = BeautifulSoup(html, "lxml")
+    out: List[Dict] = []
+    seen = set()
+    now = datetime.now(timezone.utc).isoformat()
+
+    for node in soup.find_all(string=re.compile(r"₹\s*[0-9][0-9,]*")):
+        text = " ".join(str(node).split())
+        m = re.search(r"₹\s*[0-9][0-9,]*", text)
+        if not m:
+            continue
+        price = m.group(0).replace(" ", "")
+        anchor = node.find_parent("a")
+        if anchor is None:
+            continue
+        href = (anchor.get("href") or "").strip()
+        if not href:
+            continue
+        link = href
+        if href.startswith("/url?q="):
+            link = href.split("/url?q=", 1)[1].split("&", 1)[0]
+        elif href.startswith("/"):
+            link = urljoin("https://www.google.com", href)
+        title = " ".join(anchor.stripped_strings)
+        if not title or len(title) < 8:
+            continue
+        key = (title.lower(), price, link)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            {
+                "source": "google_price",
+                "brand": brand,
+                "title": title[:180],
+                "summary": f"Google price signal: {price}",
+                "url": link,
+                "published_at": "",
+                "collected_at": now,
+            }
+        )
+        if len(out) >= 10:
+            break
+
+    return out
+
+
 def _marketplace_brand_name(brand: str) -> str:
     cleaned = re.sub(r"\s+india\s*$", "", brand, flags=re.IGNORECASE).strip()
     return cleaned or brand.strip()
@@ -237,12 +289,7 @@ def _brand_slug(brand: str) -> str:
 def _build_marketplace_url(marketplace: str, brand: str) -> str:
     b = _marketplace_brand_name(brand)
     slug = _brand_slug(b)
-    q = quote_plus(b)
-    if marketplace == "Myntra":
-        return f"https://www.myntra.com/{slug}?rawQuery={q}"
-    if marketplace == "Ajio":
-        return f"https://www.ajio.com/search/?text={q}"
-    return config.MARKETPLACE_SEARCH_URLS[marketplace].format(query=q, brand=slug)
+    return config.MARKETPLACE_SEARCH_URLS[marketplace].format(brand=slug)
 
 
 def _extract_balanced_json(text: str, start_pos: int) -> str | None:
@@ -403,7 +450,7 @@ def _discover_api_endpoints(html_text: str, base_url: str) -> List[str]:
     endpoints = set(URL_RE.findall(html_text))
     for path in PATH_RE.findall(html_text):
         endpoints.add(urljoin(base_url, path))
-    return list(endpoints)[:20]
+    return list(endpoints)[:40]
 
 
 def _layer1_api_products(marketplace: str, html_text: str, base_url: str, brand: str) -> List[Dict[str, Any]]:
@@ -429,25 +476,10 @@ def _layer2_static_json_products(marketplace: str, html_text: str, brand: str) -
     markers: List[str]
     if marketplace == "Myntra":
         markers = ["searchData", "window.__INITIAL_STATE__"]
-    elif marketplace == "Ajio":
-        markers = ["__PRELOADED_STATE__"]
     else:
         markers = ["productList", "window.__INITIAL_STATE__", "products"]
 
     products: List[Dict[str, Any]] = []
-
-    # Ajio explicit parse from __PRELOADED_STATE__
-    if marketplace == "Ajio":
-        idx = html_text.find("__PRELOADED_STATE__")
-        if idx != -1:
-            blob = _extract_balanced_json(html_text, idx + len("__PRELOADED_STATE__"))
-            if blob:
-                try:
-                    obj = json.loads(blob)
-                    for arr in _find_product_arrays(obj):
-                        products.extend(_extract_products_from_array(arr, marketplace, _marketplace_brand_name(brand)))
-                except Exception:
-                    pass
 
     if not products:
         for obj in _extract_json_from_scripts(html_text, markers):
@@ -466,16 +498,73 @@ def _layer3_playwright_products(marketplace: str, url: str, brand: str) -> List[
         return []
 
     html_text = ""
+    captured_json: List[Any] = []
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
-            page.goto(url, wait_until="networkidle", timeout=config.PLAYWRIGHT_TIMEOUT_SECONDS * 1000)
-            for _ in range(config.PLAYWRIGHT_SCROLL_ROUNDS):
-                page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-                page.wait_for_timeout(1000)
-            html_text = page.content()
-            browser.close()
+            context = None
+            try:
+                context = browser.new_context(
+                    user_agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/124 Safari/537.36",
+                    locale="en-IN",
+                    timezone_id="Asia/Kolkata",
+                    viewport={"width": 1400, "height": 900},
+                )
+                page = context.new_page()
+
+                def _capture_response(resp) -> None:
+                    try:
+                        ctype = (resp.headers or {}).get("content-type", "").lower()
+                        rurl = (resp.url or "").lower()
+                        if "json" not in ctype:
+                            return
+                        if not any(k in rurl for k in ["search", "product", "catalog", "listing"]):
+                            return
+                        data = resp.json()
+                        if data is not None:
+                            captured_json.append(data)
+                    except Exception:
+                        return
+
+                page.on("response", _capture_response)
+                warmup_url = "https://www.myntra.com/"
+                page.goto(warmup_url, wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(3000)
+                page.mouse.move(220, 260)
+                page.mouse.move(760, 420)
+                page.mouse.move(420, 610)
+                page.mouse.wheel(0, 900)
+                page.wait_for_timeout(500)
+
+                page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(3000)
+
+                prev_height = 0
+                for _ in range(12):
+                    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                    page.wait_for_timeout(1500)
+                    try:
+                        new_height = int(page.evaluate("document.body.scrollHeight"))
+                    except Exception:
+                        new_height = prev_height
+                    if new_height <= prev_height:
+                        break
+                    prev_height = new_height
+
+                captured_products: List[Dict[str, Any]] = []
+                for obj in captured_json:
+                    for arr in _find_product_arrays(obj):
+                        products = _extract_products_from_array(arr, marketplace, _marketplace_brand_name(brand))
+                        if products:
+                            captured_products.extend(products)
+                if len(captured_products) >= 10:
+                    return captured_products[: config.MARKETPLACE_LIMITS[marketplace]]
+
+                html_text = page.content()
+            finally:
+                if context is not None:
+                    context.close()
+                browser.close()
     except Exception:
         return []
 
@@ -523,7 +612,7 @@ def _layer3_playwright_products(marketplace: str, url: str, brand: str) -> List[
 
 
 def _fetch_marketplace_products(marketplace: str, brand: str, entry_url: str, extra_headers: Dict[str, str] | None = None) -> List[Dict[str, Any]]:
-    payload = _fetch_url(entry_url, expected="html", extra_headers=extra_headers, silent_fail=(marketplace == "Ajio"))
+    payload = _fetch_url(entry_url, expected="html", extra_headers=extra_headers, silent_fail=False)
     if payload is None:
         return []
     html_text, _ = payload
@@ -566,6 +655,15 @@ def _title_similarity(a: str, b: str) -> float:
     return SequenceMatcher(None, (a or "").lower(), (b or "").lower()).ratio()
 
 
+def _normalize_title_for_match(title: str, brand: str) -> str:
+    text = (title or "").lower()
+    brand_part = (brand or "").lower().strip()
+    if brand_part:
+        text = text.replace(brand_part, " ")
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _keyword_set(title: str, keywords: set[str]) -> set[str]:
     text = re.sub(r"[^a-z0-9\s-]", " ", (title or "").lower()).replace("t shirt", "t-shirt")
     tokens = set(text.split())
@@ -600,9 +698,11 @@ def _match_groups(products: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         for g in groups:
             if g["brand"] != brand:
                 continue
-            if not ((item_types & g["type_keywords"]) or (item_colors & g["color_keywords"])):
-                continue
-            score = _title_similarity(title, g["best_title"])
+            base_title = str(g["products"][0].get("product_name", ""))
+            score = _title_similarity(
+                _normalize_title_for_match(title, brand_raw),
+                _normalize_title_for_match(base_title, brand_raw),
+            )
             if score >= 0.55 and score > best_score:
                 best_group = g
                 best_score = score
@@ -632,121 +732,49 @@ def _match_groups(products: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def _auto_search_links(brand: str, keyword: str) -> Dict[str, str]:
-    b = _brand_slug(brand)
-    q = quote_plus(keyword)
     return {
-        "Myntra": f"https://www.myntra.com/{b}-{_brand_slug(keyword)}",
-        "Ajio": f"https://www.ajio.com/search/?text={q}",
-        "Tata Cliq Luxury": f"https://luxury.tatacliq.com/search/?text={q}",
+        "Myntra": f"https://www.myntra.com/{_brand_slug(brand)}",
     }
+
+
+def _collect_myntra_paginated_products(brand: str) -> List[Dict[str, Any]]:
+    base_url = _build_marketplace_url("Myntra", brand)
+    limit = config.MARKETPLACE_LIMITS["Myntra"]
+    seen_urls = set()
+    all_rows: List[Dict[str, Any]] = []
+    page = 1
+
+    while len(all_rows) < limit:
+        page_url = base_url if page == 1 else f"{base_url}?page={page}"
+        rows = _fetch_marketplace_products("Myntra", brand, page_url)
+        if not rows:
+            break
+
+        new_count = 0
+        for row in rows:
+            u = str(row.get("product_url", "")).strip()
+            if not u or u in seen_urls:
+                continue
+            seen_urls.add(u)
+            all_rows.append(row)
+            new_count += 1
+            if len(all_rows) >= limit:
+                break
+
+        if new_count == 0:
+            break
+        page += 1
+
+    return all_rows[:limit]
 
 
 def collect_marketplace_signals(
     brand: str,
 ) -> Tuple[List[Dict], List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, int]]:
-    brand_clean = _marketplace_brand_name(brand)
-
-    myntra_url = _build_marketplace_url("Myntra", brand)
-    ajio_url = _build_marketplace_url("Ajio", brand)
-    tata_url = _build_marketplace_url("Tata Cliq Luxury", brand)
-
-    myntra_products = _fetch_marketplace_products("Myntra", brand, myntra_url)
-    ajio_products = _fetch_marketplace_products("Ajio", brand, ajio_url, extra_headers=AJIO_HEADERS)
-    tata_products = _fetch_marketplace_products("Tata Cliq Luxury", brand, tata_url)
-
-    original_rows = myntra_products + ajio_products + tata_products
-
-    groups = _match_groups(original_rows)
-    matched_group_count = sum(
-        1
-        for g in groups
-        if len({str(p.get("marketplace", "")) for p in g["products"] if p.get("marketplace")}) >= 2
-    )
-    print(f"[match-debug] total_products={len(original_rows)}")
-    print(f"[match-debug] candidate_groups={len(groups)}")
-    print(f"[match-debug] matched_groups={matched_group_count}")
+    myntra_products = _collect_myntra_paginated_products(brand)
+    all_rows = myntra_products
     comparison_records: List[Dict[str, Any]] = []
-    matched_rows: List[Dict[str, Any]] = []
-
-    for g in groups:
-        by_market: Dict[str, List[Dict[str, Any]]] = {}
-        for p in g["products"]:
-            by_market.setdefault(str(p.get("marketplace", "")), []).append(p)
-
-        keyword = " ".join(g["fingerprint_tokens"][:3])
-        links_per_market = {k: v[0].get("product_url", "") for k, v in by_market.items()}
-
-        if len(by_market) >= 2:
-            chosen = {m: min(rows, key=lambda r: float(r.get("current_price") or 10**9)) for m, rows in by_market.items()}
-            prices = {m: float(r.get("current_price")) for m, r in chosen.items() if isinstance(r.get("current_price"), (int, float))}
-            if len(prices) >= 2:
-                cheapest_market = min(prices, key=lambda x: prices[x])
-                cheapest_price = prices[cheapest_market]
-                highest_price = max(prices.values())
-                abs_gap = round(highest_price - cheapest_price, 2)
-                pct_gap = round((abs_gap / cheapest_price) * 100, 2) if cheapest_price > 0 else 0.0
-                comparison_records.append(
-                    {
-                        "product_fingerprint": g.get("display_name") or " ".join(g["fingerprint_tokens"]),
-                        "marketplaces_found": ", ".join(sorted(prices.keys())),
-                        "cheapest_marketplace": cheapest_market,
-                        "cheapest_price": cheapest_price,
-                        "highest_price": highest_price,
-                        "price_gap_absolute": abs_gap,
-                        "price_gap_percent": pct_gap,
-                        "links_per_marketplace": json.dumps(links_per_market, ensure_ascii=True),
-                        "status": "matched",
-                        "brand": brand_clean,
-                    }
-                )
-                matched_rows.append(
-                    {
-                        "marketplace": "Matched Group",
-                        "brand": brand_clean,
-                        "product_name": g.get("display_name") or " ".join(g["fingerprint_tokens"]),
-                        "category": "matched",
-                        "current_price": cheapest_price,
-                        "original_price": highest_price,
-                        "discount_percent": None,
-                        "product_url": links_per_market.get(cheapest_market, ""),
-                        "image_url": "",
-                    }
-                )
-        else:
-            generated = _auto_search_links(brand_clean, keyword or brand_clean)
-            comparison_records.append(
-                {
-                    "product_fingerprint": g.get("display_name") or " ".join(g["fingerprint_tokens"]),
-                    "marketplaces_found": ", ".join(sorted(by_market.keys())),
-                    "cheapest_marketplace": "",
-                    "cheapest_price": None,
-                    "highest_price": None,
-                    "price_gap_absolute": None,
-                    "price_gap_percent": None,
-                    "links_per_marketplace": json.dumps(generated, ensure_ascii=True),
-                    "status": "search_link_generated",
-                    "brand": brand_clean,
-                }
-            )
-
-    if not comparison_records:
-        generated = _auto_search_links(brand_clean, brand_clean)
-        comparison_records.append(
-            {
-                "product_fingerprint": brand_clean.lower(),
-                "marketplaces_found": "",
-                "cheapest_marketplace": "",
-                "cheapest_price": None,
-                "highest_price": None,
-                "price_gap_absolute": None,
-                "price_gap_percent": None,
-                "links_per_marketplace": json.dumps(generated, ensure_ascii=True),
-                "status": "search_link_generated",
-                "brand": brand_clean,
-            }
-        )
-
-    all_rows = original_rows + matched_rows
+    print(f"[SCRAPER] Myntra={len(myntra_products)}")
 
     signal_items: List[Dict] = []
     for p in all_rows:
@@ -772,11 +800,9 @@ def collect_marketplace_signals(
 
     stats = {
         "seeds_processed": min(len(myntra_products), 40),
-        "cross_market_matches": sum(1 for r in comparison_records if r.get("status") == "matched"),
+        "cross_market_matches": 0,
         "marketplace_rows": len(all_rows),
         "myntra_products": len(myntra_products),
-        "ajio_products": len(ajio_products),
-        "tatacliq_products": len(tata_products),
     }
     return signal_items, all_rows, comparison_records, stats
 

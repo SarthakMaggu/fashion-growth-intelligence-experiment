@@ -116,23 +116,6 @@ def write_competitive_excel(
     for row in marketplace_rows:
         products_sheet.append([row.get(h, "") for h in product_headers])
 
-    comparison_sheet = workbook.create_sheet("PRICE_COMPARISON")
-    comparison_headers = [
-        "brand",
-        "product_fingerprint",
-        "marketplaces_found",
-        "cheapest_marketplace",
-        "cheapest_price",
-        "highest_price",
-        "price_gap_absolute",
-        "price_gap_percent",
-        "links_per_marketplace",
-        "status",
-    ]
-    comparison_sheet.append(comparison_headers)
-    for row in comparison_rows:
-        comparison_sheet.append([row.get(h, "") for h in comparison_headers])
-
     workbook.save(config.EXCEL_FILE)
 
 

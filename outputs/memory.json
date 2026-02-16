@@ -742,46 +742,591 @@
       "marketplace_products": 250,
       "cross_market_matches": 0,
       "seeds_processed": 200
+    },
+    {
+      "run_id": "run_2026-02-17T00:30:42",
+      "run_time": "2026-02-17T00:30:42",
+      "items_collected": 330,
+      "items_analyzed": 330,
+      "top_formats": [
+        [
+          "product_showcase",
+          277
+        ],
+        [
+          "brand_film_story",
+          31
+        ],
+        [
+          "seasonal_festival",
+          14
+        ],
+        [
+          "collection_launch",
+          4
+        ],
+        [
+          "discount_offer",
+          3
+        ]
+      ],
+      "top_hooks": [
+        [
+          "value_urgency",
+          251
+        ],
+        [
+          "style_identity",
+          40
+        ],
+        [
+          "newness_trend",
+          40
+        ],
+        [
+          "occasion_festive",
+          3
+        ],
+        [
+          "comfort_performance",
+          3
+        ]
+      ],
+      "campaign_signals": [
+        {
+          "brand": "Lacoste India",
+          "title": "LOUISE BOURGOIN Plays Collective I Lacoste Campaign",
+          "url": "https://www.youtube.com/watch?v=UFe1szeMnBo"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "LACOSTE - Give for Good 2020 Campaign",
+          "url": "https://www.youtube.com/watch?v=MRXndRxvra0"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Watch: Rajesh Jain, MD \\u0026 CEO, Lacoste India shares his experience from ET FAIS 23",
+          "url": "https://www.youtube.com/watch?v=JLKZgrPkBsM"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste India CEO on brand's expansion plans",
+          "url": "https://www.youtube.com/watch?v=c81uh2Bw5LU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste X Sporty \\u0026 Rich",
+          "url": "https://www.youtube.com/watch?v=SGrszFeFVhU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste - The Big Leap",
+          "url": "https://www.youtube.com/watch?v=fYPZIfOVDvA"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Spherical videos",
+          "url": "https://www.youtube.com/watch?v=b-R4pjKoYiU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Prioritise",
+          "url": "https://www.youtube.com/watch?v=HIkQIzOB_m0"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger Fall Winter 2021",
+          "url": "https://www.youtube.com/watch?v=iwGR4S-kdUQ"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger: A.I. Will Change Fashion Forever \\u0026 No One Is Ready For It",
+          "url": "https://www.youtube.com/watch?v=hkAjXQnEf0o"
+        }
+      ],
+      "ideas_generated": 2,
+      "next_focus": [
+        "Deep-dive top campaign signal URLs and extract consistent CTA language"
+      ],
+      "marketplace_products": 250,
+      "cross_market_matches": 0,
+      "seeds_processed": 200
+    },
+    {
+      "run_id": "run_2026-02-17T00:41:04",
+      "run_time": "2026-02-17T00:41:04",
+      "items_collected": 330,
+      "items_analyzed": 330,
+      "top_formats": [
+        [
+          "product_showcase",
+          276
+        ],
+        [
+          "brand_film_story",
+          35
+        ],
+        [
+          "seasonal_festival",
+          9
+        ],
+        [
+          "collection_launch",
+          6
+        ],
+        [
+          "influencer_collab",
+          2
+        ]
+      ],
+      "top_hooks": [
+        [
+          "value_urgency",
+          251
+        ],
+        [
+          "style_identity",
+          40
+        ],
+        [
+          "newness_trend",
+          40
+        ],
+        [
+          "occasion_festive",
+          3
+        ],
+        [
+          "comfort_performance",
+          3
+        ]
+      ],
+      "campaign_signals": [
+        {
+          "brand": "Lacoste India",
+          "title": "Spring-Summer 2021 collection by Lacoste | Go with your own colours",
+          "url": "https://www.youtube.com/watch?v=SGrszFeFVhU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Crocodiles Play Collective I Lacoste Campaign",
+          "url": "https://www.youtube.com/watch?v=fYPZIfOVDvA"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Watch: Rajesh Jain, MD \\u0026 CEO, Lacoste India shares his experience from ET FAIS 23",
+          "url": "https://www.youtube.com/watch?v=JLKZgrPkBsM"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste India CEO on brand's expansion plans",
+          "url": "https://www.youtube.com/watch?v=c81uh2Bw5LU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Fashion Show AW20 | Lacoste",
+          "url": "https://www.youtube.com/watch?v=UFe1szeMnBo"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Journey of Lacoste in India",
+          "url": "https://www.youtube.com/watch?v=MRXndRxvra0"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Spherical videos",
+          "url": "https://www.youtube.com/watch?v=b-R4pjKoYiU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Prioritise",
+          "url": "https://www.youtube.com/watch?v=RYSYzWTVON4"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger Fall Winter 2021",
+          "url": "https://www.youtube.com/watch?v=iwGR4S-kdUQ"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger Campaign",
+          "url": "https://www.youtube.com/watch?v=_rNhzQ6I0P0"
+        }
+      ],
+      "ideas_generated": 2,
+      "next_focus": [
+        "Deep-dive top campaign signal URLs and extract consistent CTA language"
+      ],
+      "marketplace_products": 250,
+      "cross_market_matches": 0,
+      "seeds_processed": 200
+    },
+    {
+      "run_id": "run_2026-02-17T00:56:06",
+      "run_time": "2026-02-17T00:56:06",
+      "items_collected": 330,
+      "items_analyzed": 330,
+      "top_formats": [
+        [
+          "product_showcase",
+          277
+        ],
+        [
+          "brand_film_story",
+          32
+        ],
+        [
+          "seasonal_festival",
+          10
+        ],
+        [
+          "collection_launch",
+          5
+        ],
+        [
+          "discount_offer",
+          4
+        ]
+      ],
+      "top_hooks": [
+        [
+          "value_urgency",
+          251
+        ],
+        [
+          "style_identity",
+          40
+        ],
+        [
+          "newness_trend",
+          40
+        ],
+        [
+          "occasion_festive",
+          3
+        ],
+        [
+          "comfort_performance",
+          3
+        ]
+      ],
+      "campaign_signals": [
+        {
+          "brand": "Lacoste India",
+          "title": "Fall-Winter 2021 collection by Lacoste | Your forever classics",
+          "url": "https://www.youtube.com/watch?v=UFe1szeMnBo"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "EVAN MOCK Plays Collective I Lacoste Campaign",
+          "url": "https://www.youtube.com/watch?v=RYSYzWTVON4"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Watch: Rajesh Jain, MD \\u0026 CEO, Lacoste India shares his experience from ET FAIS 23",
+          "url": "https://www.youtube.com/watch?v=JLKZgrPkBsM"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste Save Our Species",
+          "url": "https://www.youtube.com/watch?v=c81uh2Bw5LU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste X Sporty \\u0026 Rich",
+          "url": "https://www.youtube.com/watch?v=SGrszFeFVhU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "We are crocodiles manifesto | Lacoste",
+          "url": "https://www.youtube.com/watch?v=n4t00D_IPVk"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "A REVOLUTION",
+          "url": "https://www.youtube.com/watch?v=MRXndRxvra0"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "LEGENDARY",
+          "url": "https://www.youtube.com/watch?v=fYPZIfOVDvA"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger Fall Winter 2021",
+          "url": "https://www.youtube.com/watch?v=iwGR4S-kdUQ"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger Campaign",
+          "url": "https://www.youtube.com/watch?v=_rNhzQ6I0P0"
+        }
+      ],
+      "ideas_generated": 2,
+      "next_focus": [
+        "Deep-dive top campaign signal URLs and extract consistent CTA language"
+      ],
+      "marketplace_products": 250,
+      "cross_market_matches": 0,
+      "seeds_processed": 200
+    },
+    {
+      "run_id": "run_2026-02-17T01:08:54",
+      "run_time": "2026-02-17T01:08:54",
+      "items_collected": 330,
+      "items_analyzed": 330,
+      "top_formats": [
+        [
+          "product_showcase",
+          277
+        ],
+        [
+          "brand_film_story",
+          30
+        ],
+        [
+          "seasonal_festival",
+          10
+        ],
+        [
+          "discount_offer",
+          5
+        ],
+        [
+          "collection_launch",
+          5
+        ]
+      ],
+      "top_hooks": [
+        [
+          "value_urgency",
+          252
+        ],
+        [
+          "newness_trend",
+          41
+        ],
+        [
+          "style_identity",
+          38
+        ],
+        [
+          "occasion_festive",
+          3
+        ],
+        [
+          "comfort_performance",
+          3
+        ]
+      ],
+      "campaign_signals": [
+        {
+          "brand": "Lacoste India",
+          "title": "LACOSTE - Give for Good 2020 Campaign",
+          "url": "https://www.youtube.com/watch?v=MRXndRxvra0"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Watch: Rajesh Jain, MD \\u0026 CEO, Lacoste India shares his experience from ET FAIS 23",
+          "url": "https://www.youtube.com/watch?v=JLKZgrPkBsM"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste Save Our Species",
+          "url": "https://www.youtube.com/watch?v=c81uh2Bw5LU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste X Sporty \\u0026 Rich",
+          "url": "https://www.youtube.com/watch?v=SGrszFeFVhU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Fashion Show AW20 | Lacoste",
+          "url": "https://www.youtube.com/watch?v=UFe1szeMnBo"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste - The Big Leap",
+          "url": "https://www.youtube.com/watch?v=b-R4pjKoYiU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Spherical videos",
+          "url": "https://www.youtube.com/watch?v=fYPZIfOVDvA"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Prioritise",
+          "url": "https://www.youtube.com/watch?v=RYSYzWTVON4"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger Fall Winter 2021",
+          "url": "https://www.youtube.com/watch?v=iwGR4S-kdUQ"
+        },
+        {
+          "brand": "Tommy Hilfiger India",
+          "title": "Tommy Hilfiger Campaign",
+          "url": "https://www.youtube.com/watch?v=_rNhzQ6I0P0"
+        }
+      ],
+      "ideas_generated": 2,
+      "next_focus": [
+        "Deep-dive top campaign signal URLs and extract consistent CTA language"
+      ],
+      "marketplace_products": 250,
+      "cross_market_matches": 0,
+      "seeds_processed": 200
+    },
+    {
+      "run_id": "run_2026-02-17T01:18:30",
+      "run_time": "2026-02-17T01:18:30",
+      "items_collected": 411,
+      "items_analyzed": 411,
+      "top_formats": [
+        [
+          "product_showcase",
+          307
+        ],
+        [
+          "brand_film_story",
+          72
+        ],
+        [
+          "seasonal_festival",
+          13
+        ],
+        [
+          "collection_launch",
+          12
+        ],
+        [
+          "discount_offer",
+          4
+        ]
+      ],
+      "top_hooks": [
+        [
+          "value_urgency",
+          262
+        ],
+        [
+          "newness_trend",
+          76
+        ],
+        [
+          "style_identity",
+          72
+        ],
+        [
+          "premium_luxury",
+          4
+        ],
+        [
+          "occasion_festive",
+          4
+        ]
+      ],
+      "campaign_signals": [
+        {
+          "brand": "Lacoste India",
+          "title": "Spring-Summer 2021 collection by Lacoste | Go with your own colours",
+          "url": "https://www.youtube.com/watch?v=SGrszFeFVhU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "LOUISE BOURGOIN Plays Collective I Lacoste Campaign",
+          "url": "https://www.youtube.com/watch?v=UFe1szeMnBo"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Crocodiles Play Collective I Lacoste Campaign",
+          "url": "https://www.youtube.com/watch?v=b-R4pjKoYiU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Watch: Rajesh Jain, MD \\u0026 CEO, Lacoste India shares his experience from ET FAIS 23",
+          "url": "https://www.youtube.com/watch?v=JLKZgrPkBsM"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste Save Our Species",
+          "url": "https://www.youtube.com/watch?v=c81uh2Bw5LU"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Lacoste X Sporty \\u0026 Rich",
+          "url": "https://www.youtube.com/watch?v=MRXndRxvra0"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Spherical videos",
+          "url": "https://www.youtube.com/watch?v=fYPZIfOVDvA"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "Prioritise",
+          "url": "https://www.youtube.com/watch?v=RYSYzWTVON4"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "YouTube result for Lacoste India",
+          "url": "https://www.youtube.com/watch?v=qsbCoaUxnhI"
+        },
+        {
+          "brand": "Lacoste India",
+          "title": "YouTube result for Lacoste India",
+          "url": "https://www.youtube.com/watch?v=Z1IhfGaBaYU"
+        }
+      ],
+      "ideas_generated": 2,
+      "next_focus": [
+        "Deep-dive top campaign signal URLs and extract consistent CTA language"
+      ],
+      "marketplace_products": 261,
+      "cross_market_matches": 0,
+      "seeds_processed": 200
     }
   ],
   "brand_memory": {
     "Lacoste India": {
-      "last_seen": "2026-02-17T00:03:07",
-      "items_seen_last_run": 66
+      "last_seen": "2026-02-17T01:18:30",
+      "items_seen_last_run": 80
     },
     "Tommy Hilfiger India": {
-      "last_seen": "2026-02-17T00:03:07",
-      "items_seen_last_run": 66
+      "last_seen": "2026-02-17T01:18:30",
+      "items_seen_last_run": 80
     },
     "Armani Exchange India": {
-      "last_seen": "2026-02-17T00:03:07",
-      "items_seen_last_run": 66
+      "last_seen": "2026-02-17T01:18:30",
+      "items_seen_last_run": 80
     },
     "GANT India": {
-      "last_seen": "2026-02-17T00:03:07",
-      "items_seen_last_run": 66
+      "last_seen": "2026-02-17T01:18:30",
+      "items_seen_last_run": 91
     },
     "Ralph Lauren India": {
-      "last_seen": "2026-02-17T00:03:07",
-      "items_seen_last_run": 66
+      "last_seen": "2026-02-17T01:18:30",
+      "items_seen_last_run": 80
     }
   },
   "global_patterns": {
     "format_counts": {
-      "brand_film_story": 161,
-      "collection_launch": 34,
-      "seasonal_festival": 52,
-      "influencer_collab": 8,
-      "product_showcase": 820,
-      "discount_offer": 60
+      "brand_film_story": 361,
+      "collection_launch": 66,
+      "seasonal_festival": 108,
+      "influencer_collab": 19,
+      "product_showcase": 2234,
+      "discount_offer": 78
     },
     "hook_counts": {
-      "style_identity": 199,
-      "newness_trend": 205,
-      "occasion_festive": 18,
-      "value_urgency": 704,
-      "premium_luxury": 48,
-      "comfort_performance": 9
+      "style_identity": 429,
+      "newness_trend": 442,
+      "occasion_festive": 34,
+      "value_urgency": 1971,
+      "premium_luxury": 60,
+      "comfort_performance": 25
     }
   },
   "next_focus_queue": [
